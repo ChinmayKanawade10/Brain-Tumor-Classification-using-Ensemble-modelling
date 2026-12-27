@@ -61,7 +61,7 @@ def test_a_sure_classifier_gets_its_own_class_name(tmp_path, scan):
 
 
 def test_preprocessing_gives_the_pixels_of_the_notebook(scan):
-    source = notebook_cell("data_preprocessing/Data_Preprocessing.ipynb", "def image_processing")
+    source = notebook_cell("notebooks/02_preprocessing.ipynb", "def image_processing")
     notebook = {"np": np, "cv2": cv2}
     exec(source[source.index("def image_processing"):], notebook)
     left_half = cv2.resize(scan, (256, 256))
@@ -70,9 +70,18 @@ def test_preprocessing_gives_the_pixels_of_the_notebook(scan):
     assert np.array_equal(mri.preprocess([scan], HalfMask())[0], expected)
 
 
+def test_the_demo_sees_the_same_pixels_as_the_evaluation(tmp_path, scan):
+    cv2.imwrite(str(tmp_path / "raw.png"), scan)
+    demo, evaluation = Always(0), Always(0)
+    mri.predict_scan(tmp_path / "raw.png", HalfMask(), {"model": demo})
+    mri.to_jpg(mri.preprocess([scan], HalfMask())[0]).tofile(tmp_path / "saved.jpg")
+    mri.classify([mri.read_scan(tmp_path / "saved.jpg")], {"model": evaluation})
+    assert np.array_equal(demo.seen, evaluation.seen)
+
+
 def test_unet_is_the_one_from_the_training_notebook():
     notebook = {"layers": layers, "models": models}
-    exec(notebook_cell("model_training/Skull_Stripping.ipynb", "def unet_model"), notebook)
+    exec(notebook_cell("notebooks/01_skull_stripping.ipynb", "def unet_model"), notebook)
 
     def shape(model):
         return [(type(l).__name__, l.output_shape, [tuple(w.shape) for w in l.weights]) for l in model.layers]

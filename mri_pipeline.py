@@ -24,13 +24,16 @@ CLASSIFIERS = ("DenseNet121", "InceptionV3", "VGG16")
 VIEWS = ("axial", "coronal", "sagittal")
 
 
+def decode(data: np.ndarray) -> np.ndarray | None:
+    return cv2.imdecode(data, cv2.IMREAD_GRAYSCALE) if data.size else None
+
+
 def read_scan(path: str | Path) -> np.ndarray:
     """A scan as a grey image."""
     if not os.path.isfile(path):
         raise FileNotFoundError(f"no such scan: {path}")
     # cv2.imread cannot open paths with special characters on Windows
-    data = np.fromfile(path, np.uint8)
-    scan = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE) if data.size else None
+    scan = decode(np.fromfile(path, np.uint8))
     if scan is None:
         raise ValueError(f"not a readable image: {path}")
     return scan
@@ -45,7 +48,7 @@ def list_scans(dataset: str | Path, split: str) -> list[str]:
 
 
 def build_unet(size: int = 256) -> tf.keras.Model:
-    """The network from model_training/Skull_Stripping.ipynb."""
+    """The network from notebooks/01_skull_stripping.ipynb."""
     def block(x, filters):
         for _ in range(2):
             x = layers.Conv2D(filters, 3, activation="relu", padding="same")(x)
@@ -102,7 +105,7 @@ def load_classifiers(folder: str | Path) -> dict[str, tf.keras.Model]:
 
 
 def preprocess(scans: list[np.ndarray], skull_stripper) -> list[np.ndarray]:
-    """What the classifiers were trained on: the same steps as data_preprocessing/Data_Preprocessing.ipynb."""
+    """What the classifiers were trained on: the same steps as notebooks/02_preprocessing.ipynb."""
     resized = [cv2.resize(scan, (256, 256)) for scan in scans]
     masks = skull_stripper.predict(np.stack(resized)[..., None] / 255.0, batch_size=16, verbose=0)[..., 0]
     clahe = cv2.createCLAHE(clipLimit=1.0, tileGridSize=(4, 4))
@@ -113,6 +116,11 @@ def preprocess(scans: list[np.ndarray], skull_stripper) -> list[np.ndarray]:
         start = (256 - crop) // 2
         images.append(clahe.apply(cv2.resize(brain[start:start + crop, start:start + crop], (224, 224))))
     return images
+
+
+def to_jpg(image: np.ndarray) -> np.ndarray:
+    """The preprocessed scans were saved as JPG before training, which changes the pixels a little."""
+    return cv2.imencode(".jpg", image)[1]
 
 
 def classify(images: list[np.ndarray], classifiers: dict, batch_size: int = 32) -> dict[str, np.ndarray]:
@@ -135,6 +143,7 @@ def ensemble(probabilities: dict[str, np.ndarray]) -> np.ndarray:
 
 def predict_scan(path: str | Path, skull_stripper, classifiers: dict) -> tuple[str, dict[str, float]]:
     """The class of one raw scan, and the ensemble's probability for each class."""
-    image = preprocess([read_scan(path)], skull_stripper)
-    probabilities = ensemble(classify(image, classifiers))[0]
+    image = preprocess([read_scan(path)], skull_stripper)[0]
+    # Without the JPG step, the answer can differ from evaluate.py for scans that are a close call
+    probabilities = ensemble(classify([decode(to_jpg(image))], classifiers))[0]
     return CLASS_NAMES[int(probabilities.argmax())], dict(zip(CLASS_NAMES, probabilities.tolist()))

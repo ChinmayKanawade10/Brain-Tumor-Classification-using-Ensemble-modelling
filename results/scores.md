@@ -17,6 +17,13 @@ Written by `evaluate.py`. The range is a 95% interval over the test scans.
 | InceptionV3 | +1.32 | +0.33 to +2.39 | 29 | 13 |
 | VGG16 | -0.08 | -0.83 to +0.74 | 11 | 12 |
 
+| System | Stated confidence | Right | Gap in points | 95% interval | Wrong when at least 90% sure |
+|---|---|---|---|---|---|
+| DenseNet121 | 92.7% | 91.0% | +1.7 | +0.3 to +3.2 | 34 of 962 |
+| InceptionV3 | 95.3% | 93.5% | +1.9 | +0.7 to +3.1 | 15 of 1047 |
+| VGG16 | 97.2% | 94.9% | +2.4 | +1.3 to +3.5 | 29 of 1122 |
+| Ensemble | 93.3% | 94.8% | -1.5 | -2.6 to -0.4 | 7 of 959 |
+
 ## Without near-copies in training
 
 | System | Correct | Accuracy | 95% interval | Recall glioma | Recall meningioma | Recall notumor | Recall pituitary |
@@ -31,3 +38,10 @@ Written by `evaluate.py`. The range is a 95% interval over the test scans.
 | DenseNet121 | +1.90 | +0.68 to +3.25 | 20 | 6 |
 | InceptionV3 | +1.63 | +0.27 to +2.98 | 20 | 8 |
 | VGG16 | -0.41 | -1.49 to +0.68 | 7 | 10 |
+
+| System | Stated confidence | Right | Gap in points | 95% interval | Wrong when at least 90% sure |
+|---|---|---|---|---|---|
+| DenseNet121 | 92.4% | 91.3% | +1.0 | -0.7 to +2.9 | 21 of 576 |
+| InceptionV3 | 95.0% | 91.6% | +3.4 | +1.7 to +5.1 | 13 of 630 |
+| VGG16 | 96.6% | 93.6% | +3.0 | +1.4 to +4.6 | 22 of 671 |
+| Ensemble | 93.1% | 93.2% | -0.2 | -1.6 to +1.3 | 6 of 575 |
