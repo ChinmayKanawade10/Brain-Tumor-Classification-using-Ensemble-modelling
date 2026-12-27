@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Trained models, about 780 MB
+*.keras
+*.h5
+trained-models/
+
+# MRI scans, see the dataset on Kaggle
+dataset/
+MRI_data/
+MRI_brain_segment/
+MRI_segments/
+preprocessed*/
