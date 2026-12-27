@@ -4,6 +4,8 @@
 
 **Names the tumor type in a brain MRI scan, and says how sure it is. Three networks vote, after a fourth has removed the skull.**
 
+<sub>Originally developed in October 2024. Documented and published in December 2026.</sub>
+
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15.1-FF6F00)
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.10-5C3EE8)
