@@ -1,6 +1,6 @@
 # How the preprocessing developed
 
-The current version is [`Data_Preprocessing.ipynb`](../Data_Preprocessing.ipynb). The earlier version is kept to show how it got there. The training notebooks do not use it.
+The current version is [`02_preprocessing.ipynb`](../02_preprocessing.ipynb). The earlier version is kept to show how it got there. The training notebooks do not use it.
 
 | Version | Steps | Writes to | Used for training |
 |---|---|---|---|
